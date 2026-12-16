@@ -15,10 +15,10 @@
 .xh-kick i { width: 38px; height: 2px; border-radius: 2px; background: var(--surge); box-shadow: 0 0 10px rgba(0, 212, 255, .7); }
 .xh-title { margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase; color: var(--ice); line-height: .88; letter-spacing: -.005em;
   font-size: clamp(54px, 8.4vw, 142px); text-shadow: 0 12px 60px rgba(0, 0, 0, .6); }
-.xh-bottom { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(70px, 10vh, 108px); display: grid; justify-items: center; gap: 20px; text-align: center; padding: 0 var(--gutter); }
+.xh-bottom { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(104px, 14vh, 150px); display: grid; justify-items: center; gap: 20px; text-align: center; padding: 0 var(--gutter); }
 .xh-lead { margin: 0; max-width: 46ch; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: #d2dbea; text-shadow: 0 2px 16px rgba(0, 0, 0, .7); }
 .xh-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.xh-cue { position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; color: #8e9bb5; text-decoration: none;
+.xh-cue { position: absolute; z-index: 2; left: 50%; bottom: clamp(20px, 3vh, 34px); transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; color: #8e9bb5; text-decoration: none;
   font: 600 11px/1 var(--display); letter-spacing: .3em; text-transform: uppercase; }
 .xh-cue i { position: relative; width: 2px; height: 34px; background: rgba(142, 155, 181, .3); overflow: hidden; border-radius: 2px; }
 .xh-cue i::after { content: ""; position: absolute; left: 0; right: 0; top: -40%; height: 40%; background: var(--surge); animation: xhcue 1.8s ease-in-out infinite; }

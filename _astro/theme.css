@@ -1,0 +1,53 @@
+/* Site-wide type and button refinements, matched to the track stepper style:
+   cyan Barlow sub-headings, italic 900 Barlow headings, Rubik 18px body text in soft grey,
+   and a solid brand-blue outline on every button on hover. Loaded after the page styles. */
+
+/* ---------- sub-headings ---------- */
+.kicker, .xh-kick, .tag {
+  font-family: var(--display) !important; font-weight: 700 !important; font-size: 18px !important;
+  letter-spacing: .1em !important; text-transform: uppercase !important; color: var(--cyan) !important;
+}
+.price .kicker, .ctab .kicker, .amber .kicker { color: rgba(255, 255, 255, .9) !important; }   /* cyan does not read on the blue bands */
+.tcar, .pill, .pc-type {
+  font-family: var(--display) !important; font-weight: 700 !important; letter-spacing: .1em !important;
+  text-transform: uppercase !important; color: var(--cyan) !important;
+}
+.pill, .pc-type, .pbody .tcar { font-size: 14px !important; }
+.xh-kick { font-size: 15px !important; }
+@media (max-width: 760px) { .xh-kick { font-size: 12px !important; letter-spacing: .14em !important; } }
+
+/* ---------- headings ---------- */
+.h-section, .xh-title, .xh-b p, .card h2, .card h3, .prose h2, .pbody h3, .pc-body h3, .steps h3, .q summary span, .xt-item h3 {
+  font-family: var(--display) !important; font-style: italic !important; font-weight: 900 !important;
+  text-transform: uppercase !important; letter-spacing: 0 !important;
+}
+.h-section { line-height: .9 !important; }
+.xh-title { letter-spacing: .005em !important; }
+.card h2, .card h3, .prose h2, .pbody h3, .pc-body h3, .steps h3, .q summary span { line-height: 1 !important; }
+
+/* ---------- paragraphs ---------- */
+.lead, .xh-lead, .blurb, .body, .desc, .prose p, .prose li, .q p, .card p, .xt-item p, .tbody p, .about-in p {
+  font-family: var(--body) !important; font-size: 18px !important; font-weight: 400 !important; line-height: 1.6 !important;
+}
+.lead, .blurb, .body, .desc, .prose p, .prose li, .q p, .card p, .xt-item p, .tbody p { color: #c3cbda !important; }
+.price .lead, .ctab .lead, .price p, .ctab p { color: rgba(255, 255, 255, .92) !important; }
+.lead.small { font-size: 16px !important; }
+.lu-w:not(.lit) { color: rgba(195, 203, 218, .28) !important; }
+
+/* ---------- buttons: brand-blue outline on hover ---------- */
+.btn, .pc-add, .chip, .burger, .cdark, .cline {
+  transition: transform .2s, box-shadow .2s, border-color .2s, background .2s, color .2s !important;
+}
+.btn-primary:hover, .btn-primary:focus-visible, .pc-add:hover, .pc-add:focus-visible {
+  background: var(--blue) !important; color: var(--navy) !important;
+  box-shadow: 0 0 0 3px var(--navy), 0 0 0 5px var(--blue), 0 14px 34px -10px rgba(30, 139, 255, .7) !important;
+}
+.btn-ghost:hover, .btn-ghost:focus-visible, .chip:hover, .chip:focus-visible, .burger:hover, .burger:focus-visible {
+  border-color: var(--blue) !important; color: var(--ice) !important; box-shadow: 0 0 0 1.5px var(--blue) !important;
+}
+.chip.on:hover { color: var(--navy) !important; }
+/* on the blue bands a blue ring would disappear, so these use a white ring */
+.cdark:hover, .cdark:focus-visible { box-shadow: 0 0 0 3px #0a6fe0, 0 0 0 5px #fff !important; }
+.cline:hover, .cline:focus-visible { border-color: #fff !important; box-shadow: 0 0 0 1.5px #fff !important; background: rgba(255, 255, 255, .12) !important; }
+.way:hover { border-color: var(--blue) !important; }
+.btn:focus-visible, .pc-add:focus-visible, .chip:focus-visible { outline: none !important; }
