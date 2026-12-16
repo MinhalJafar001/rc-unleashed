@@ -1,0 +1,1 @@
+var r=document.querySelector(`[data-main]`);document.querySelectorAll(`.th`).forEach(e=>e.addEventListener(`click`,()=>{r.src=e.dataset.src,document.querySelectorAll(`.th`).forEach(t=>t.classList.toggle(`on`,t===e))}));
