@@ -2,20 +2,42 @@
    sliding headlines and gliding cards. Everything degrades to a normal static page when
    motion is reduced or JavaScript is off. */
 
-/* ---------- hero: scroll-scrubbed camera move ---------- */
-.xhero { position: relative; height: 340vh; height: 340svh; }
-.xhero > .hero.xh-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; overflow: hidden; }
-.xh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; background: #05080f center / cover no-repeat; }
-.xh-sticky .hero-shade { z-index: 1; }
-.xh-dark { position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(5, 8, 15, .35), rgba(5, 8, 15, .92)); opacity: 0; pointer-events: none; }
-.xh-sticky .hero-in { position: relative; z-index: 2; }
+/* ---------- hero: scroll-scrubbed camera move, centred cinematic layout ---------- */
+.xhero { position: relative; height: 400vh; height: 400svh; background: #04070d; }
+.xhero > .hero.xh-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; padding: 0; display: block; overflow: hidden; }
+.xh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; background: #04070d url(/rc-unleashed/img/hero-seq/d/f001.webp) center / cover no-repeat; }
+.xh-vig { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 7, 13, .78) 0%, rgba(4, 7, 13, .2) 26%, rgba(4, 7, 13, 0) 46%, rgba(4, 7, 13, 0) 62%, rgba(4, 7, 13, .82) 100%),
+              radial-gradient(ellipse 85% 75% at 50% 55%, rgba(4, 7, 13, 0) 55%, rgba(4, 7, 13, .6) 100%); }
+.xh-dark { position: absolute; inset: 0; z-index: 1; background: rgba(4, 7, 13, .9); opacity: 0; pointer-events: none; }
+.xh-top { position: absolute; z-index: 2; left: 0; right: 0; top: clamp(92px, 13vh, 150px); text-align: center; padding: 0 var(--gutter); }
+.xh-kick { display: inline-flex; align-items: center; gap: 14px; margin: 0 0 clamp(14px, 2vh, 22px); font: 700 15px/1 var(--display); letter-spacing: .32em; text-transform: uppercase; color: #cfe3ff; }
+.xh-kick i { width: 38px; height: 2px; border-radius: 2px; background: var(--surge); box-shadow: 0 0 10px rgba(0, 212, 255, .7); }
+.xh-title { margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase; color: var(--ice); line-height: .88; letter-spacing: -.005em;
+  font-size: clamp(54px, 8.4vw, 142px); text-shadow: 0 12px 60px rgba(0, 0, 0, .6); }
+.xh-bottom { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(70px, 10vh, 108px); display: grid; justify-items: center; gap: 20px; text-align: center; padding: 0 var(--gutter); }
+.xh-lead { margin: 0; max-width: 46ch; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: #d2dbea; text-shadow: 0 2px 16px rgba(0, 0, 0, .7); }
+.xh-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.xh-cue { position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; color: #8e9bb5; text-decoration: none;
+  font: 600 11px/1 var(--display); letter-spacing: .3em; text-transform: uppercase; }
+.xh-cue i { position: relative; width: 2px; height: 34px; background: rgba(142, 155, 181, .3); overflow: hidden; border-radius: 2px; }
+.xh-cue i::after { content: ""; position: absolute; left: 0; right: 0; top: -40%; height: 40%; background: var(--surge); animation: xhcue 1.8s ease-in-out infinite; }
+@keyframes xhcue { to { top: 100%; } }
 .xh-word { display: inline-block; will-change: filter, opacity, transform; }
 .xh-fade { will-change: opacity, transform; }
 .xh-b { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center; pointer-events: none; padding: 0 var(--gutter); }
-.xh-b p { margin: 0; font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: .95;
-  font-size: clamp(44px, 8.4vw, 132px); color: var(--ice); text-wrap: balance; text-shadow: 0 6px 40px rgba(0, 0, 0, .6); }
+.xh-b p { margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .9;
+  font-size: clamp(48px, 7.6vw, 124px); color: var(--ice); text-shadow: 0 8px 50px rgba(0, 0, 0, .7); }
 .xh-b p .xh-word { opacity: 0; filter: blur(16px); }
-.xh-b p .xh-word.hot { background: var(--surge); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+@media (max-width: 760px) {
+  .xh-top { top: 96px; }
+  .xh-kick { font-size: 12px; letter-spacing: .24em; gap: 10px; }
+  .xh-kick i { width: 22px; }
+  .xh-bottom { bottom: 40px; gap: 16px; }
+  .xh-cta { flex-direction: column; width: 100%; max-width: 340px; }
+  .xh-cta .btn { width: 100%; }
+  .xh-cue { display: none; }
+}
 
 /* ---------- tracks: pinned stepper (desktop) ---------- */
 .xtracks { display: none; }
@@ -58,13 +80,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .xhero { height: auto; }
+  .xh-cue i::after { animation: none; }
   .xhero > .hero.xh-sticky { position: relative; height: 100vh; height: 100svh; }
   .xh-b, .xh-dark, .xtracks { display: none !important; }
   .js-motion #tracks .tracks { display: grid !important; }
   .lu-w { color: inherit !important; }
 }
 
-/* lighter left shade on wide screens so all three cars read at the start of the hero */
-@media (min-width: 900px) {
-  .xhero .xh-sticky .hero-shade { background: linear-gradient(90deg, rgba(10, 16, 32, .7) 0%, rgba(10, 16, 32, .28) 34%, rgba(10, 16, 32, 0) 56%), linear-gradient(rgba(10, 16, 32, 0) 70%, rgba(10, 16, 32, .8) 100%); }
-}

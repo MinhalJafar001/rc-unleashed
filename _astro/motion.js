@@ -41,46 +41,67 @@ const updaters = [];
 // ---------- hero: frame scrub ----------
 const hero = document.querySelector('[data-xhero]');
 if (hero && !reduce) {
-  const canvas = hero.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const canvas = hero.querySelector('canvas'), ctx = canvas.getContext('2d', { alpha: false });
   const n = +canvas.dataset.frames, small = innerWidth < 760;
   const base = canvas.dataset[small ? 'srcSmall' : 'src'];
   const name = i => base.replace('%', String(i + 1).padStart(3, '0'));
   const frames = new Array(n);
-  let drawn = -1, want = 0;
-  const load = i => new Promise(res => { const im = new Image(); im.decoding = 'async'; im.onload = () => { frames[i] = im; res(); }; im.onerror = res; im.src = name(i); });
-  // first frame now, then the rest in order of need
-  load(0).then(() => { drawn = -1; draw(); });
-  (async () => { for (let i = 1; i < n; i += 4) await load(i); for (let s = 2; s < 4; s++) for (let i = s; i < n; i += 4) load(i); for (let i = 1; i < n; i++) if (i % 4 === 0 && !frames[i]) load(i); })();
-  const fit = () => { const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d); drawn = -1; draw(); };
+  let target = 0, play = 0, last = -1;
+  const load = i => frames[i] ? Promise.resolve() : new Promise(res => {
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { frames[i] = im; last = -1; res(); }); };
+    im.onerror = res; im.src = name(i);
+  });
+  // staged loading: a coarse pass first so scrubbing works at once, then the in-between frames
+  (async () => {
+    await load(0);
+    const order = [];
+    for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += step) if (!order.includes(i)) order.push(i);
+    order.push(n - 1);
+    let k = 0; const worker = async () => { while (k < order.length) await load(order[k++]); };
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+  })();
+  const nearest = (i, dir) => { while (i >= 0 && i < n && !frames[i]) i += dir; return frames[i] ? i : -1; };
+  const fit = () => { const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d); last = -1; };
+  const paint = (im, a) => {
+    const cw = canvas.width, ch = canvas.height, sc = Math.max(cw / im.width, ch / im.height), w = im.width * sc, h = im.height * sc;
+    ctx.globalAlpha = a; ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+  };
   const draw = () => {
-    let i = want; while (i > 0 && !frames[i]) i--;          // nearest loaded frame at or before
-    if (!frames[i] || i === drawn) return;
-    const im = frames[i], cw = canvas.width, ch = canvas.height, s = Math.max(cw / im.width, ch / im.height);
-    const w = im.width * s, h = im.height * s;
-    ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); drawn = i;
+    const f = Math.floor(play), t = play - f;
+    let i0 = nearest(f, -1); if (i0 < 0) i0 = nearest(f, 1);
+    if (i0 < 0) return;
+    const i1 = t > .02 && frames[f + 1] && i0 === f ? f + 1 : -1;
+    const key = i0 + (i1 >= 0 ? t.toFixed(2) : '');
+    if (key === last) return; last = key;
+    paint(frames[i0], 1);
+    if (i1 >= 0) paint(frames[i1], t);                    // crossfade to the next frame
+    ctx.globalAlpha = 1;
   };
   addEventListener('resize', fit); fit();
 
-  const words = splitWords(hero.querySelector('.hero-title'), 'xh-word');
-  const fades = [...hero.querySelectorAll('.kicker, .lead, .hero-cta, .facts, .cue')];
+  const words = splitWords(hero.querySelector('.xh-title'), 'xh-word');
+  const fades = [...hero.querySelectorAll('.xh-kick, .xh-bottom, .xh-cue')];
   fades.forEach(f => f.classList.add('xh-fade'));
   const bWords = splitWords(hero.querySelector('.xh-b p'), 'xh-word');
-  hero.querySelectorAll('.xh-b [data-hot]').forEach(h => h.querySelectorAll('.xh-word').forEach(w => w.classList.add('hot')));
   const dark = hero.querySelector('.xh-dark');
 
   updaters.push(() => {
     const p = pinProgress(hero);
-    want = Math.round(range(p, 0, .82) * (n - 1)); draw();
-    const f = range(p, .01, .12);
-    fades.forEach(el => { el.style.opacity = 1 - f; el.style.transform = `translateY(${-30 * f}px)`; });
+    target = range(p, 0, .84) * (n - 1);
+    play += (target - play) * .16;                         // eased playhead: glides instead of stepping
+    if (Math.abs(target - play) < .005) play = target;
+    draw();
+    const f = range(p, .01, .1);
+    fades.forEach(el => { el.style.opacity = 1 - f; el.style.transform = `translateY(${18 * f}px)`; });
     words.forEach((w, k) => {
-      const t = ease(range(p, .06 + k * .07, .2 + k * .07));
-      w.style.opacity = 1 - t; w.style.filter = `blur(${t * 18}px)`; w.style.transform = `translateY(${-t * 24}px) scale(${1 + t * .08})`;
+      const t = ease(range(p, .05 + k * .045, .17 + k * .045));
+      w.style.opacity = 1 - t; w.style.filter = `blur(${t * 18}px)`; w.style.transform = `translateY(${-t * 30}px) scale(${1 + t * .06})`;
     });
-    dark.style.opacity = range(p, .55, .8) * .9;
+    dark.style.opacity = range(p, .6, .84) * .78;
     bWords.forEach((w, k) => {
-      const t = ease(range(p, .6 + k * .045, .72 + k * .045));
-      w.style.opacity = t; w.style.filter = `blur(${(1 - t) * 16}px)`; w.style.transform = `translateY(${(1 - t) * 20}px)`;
+      const t = ease(range(p, .6 + k * .036, .7 + k * .036));
+      w.style.opacity = t; w.style.filter = `blur(${(1 - t) * 16}px)`; w.style.transform = `translateY(${(1 - t) * 24}px)`;
     });
   });
 }
