@@ -1,0 +1,70 @@
+/* RC Unleashed scroll motion: pinned frame-scrub hero, pinned track stepper, light-up text,
+   sliding headlines and gliding cards. Everything degrades to a normal static page when
+   motion is reduced or JavaScript is off. */
+
+/* ---------- hero: scroll-scrubbed camera move ---------- */
+.xhero { position: relative; height: 340vh; height: 340svh; }
+.xhero > .hero.xh-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; overflow: hidden; }
+.xh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; background: #05080f center / cover no-repeat; }
+.xh-sticky .hero-shade { z-index: 1; }
+.xh-dark { position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(5, 8, 15, .35), rgba(5, 8, 15, .92)); opacity: 0; pointer-events: none; }
+.xh-sticky .hero-in { position: relative; z-index: 2; }
+.xh-word { display: inline-block; will-change: filter, opacity, transform; }
+.xh-fade { will-change: opacity, transform; }
+.xh-b { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center; pointer-events: none; padding: 0 var(--gutter); }
+.xh-b p { margin: 0; font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: .95;
+  font-size: clamp(44px, 8.4vw, 132px); color: var(--ice); text-wrap: balance; text-shadow: 0 6px 40px rgba(0, 0, 0, .6); }
+.xh-b p .xh-word { opacity: 0; filter: blur(16px); }
+.xh-b p .xh-word.hot { background: var(--surge); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+
+/* ---------- tracks: pinned stepper (desktop) ---------- */
+.xtracks { display: none; }
+@media (min-width: 900px) {
+  .js-motion .xtracks { display: block; position: relative; height: calc(var(--steps, 5) * 80vh + 100vh); margin-top: clamp(28px, 4vw, 56px); }
+  .js-motion #tracks .tracks { display: none; }
+  .js-motion #tracks { padding-bottom: 0; }
+}
+.xt-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; align-items: center; }
+.xt-blur { position: absolute; inset: -40px; z-index: 0; }
+.xt-blur img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(34px) saturate(1.1) brightness(.42); opacity: 0; transition: opacity .7s ease; }
+.xt-blur img.on { opacity: 1; }
+.xt-in { position: relative; z-index: 1; width: min(1240px, 100% - 2 * var(--gutter)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.xt-media { position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; border: 1px solid rgba(111, 178, 255, .2); box-shadow: 0 40px 90px -40px #000; background: var(--navy-2); }
+.xt-media figure { position: absolute; inset: 0; margin: 0; opacity: 0; transform: scale(1.08); transition: opacity .7s ease, transform 1.1s cubic-bezier(.2, .7, .2, 1); }
+.xt-media figure.on { opacity: 1; transform: scale(1); }
+.xt-media img, .xt-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.xt-count { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .08em; color: var(--slate); margin: 0 0 18px; }
+.xt-count b { color: var(--ice); font-size: 34px; }
+.xt-text { position: relative; min-height: 360px; }
+.xt-item { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(40px); filter: blur(10px); transition: opacity .6s ease, transform .8s cubic-bezier(.2, .7, .2, 1), filter .6s ease; pointer-events: none; }
+.xt-item.on { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.xt-item .tcar { color: var(--cyan); font-family: var(--display); letter-spacing: .1em; text-transform: uppercase; font-weight: 700; font-size: 18px; }
+.xt-item h3 { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: .9; margin: 10px 0 18px; font-size: clamp(56px, 6.4vw, 104px); }
+.xt-item p { color: #c3cbda; font-size: 18px; max-width: 40ch; margin: 0 0 26px; }
+.xt-bar { position: relative; height: 3px; background: rgba(142, 155, 181, .25); border-radius: 3px; margin-top: 30px; overflow: hidden; }
+.xt-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--surge); box-shadow: 0 0 14px rgba(0, 212, 255, .6); }
+
+/* ---------- light-up text ---------- */
+.lu-w { transition: color .25s linear; color: rgba(243, 246, 252, .22); }
+.lu-w.lit { color: inherit; }
+.light .lu-w { color: rgba(243, 246, 252, .26); }
+
+/* ---------- sliding headline + opening photos ---------- */
+.js-motion [data-slide-x] { will-change: transform; }
+.js-motion [data-open] { will-change: clip-path, transform; }
+
+/* ---------- gliding cards ---------- */
+.js-motion [data-glide] > * { will-change: transform, opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xhero { height: auto; }
+  .xhero > .hero.xh-sticky { position: relative; height: 100vh; height: 100svh; }
+  .xh-b, .xh-dark, .xtracks { display: none !important; }
+  .js-motion #tracks .tracks { display: grid !important; }
+  .lu-w { color: inherit !important; }
+}
+
+/* lighter left shade on wide screens so all three cars read at the start of the hero */
+@media (min-width: 900px) {
+  .xhero .xh-sticky .hero-shade { background: linear-gradient(90deg, rgba(10, 16, 32, .7) 0%, rgba(10, 16, 32, .28) 34%, rgba(10, 16, 32, 0) 56%), linear-gradient(rgba(10, 16, 32, 0) 70%, rgba(10, 16, 32, .8) 100%); }
+}
