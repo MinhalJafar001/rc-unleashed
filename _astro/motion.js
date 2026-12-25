@@ -56,10 +56,17 @@ if (hero && !reduce) {
   (async () => {
     await load(0);
     const order = [];
-    for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += step) if (!order.includes(i)) order.push(i);
-    order.push(n - 1);
-    let k = 0; const worker = async () => { while (k < order.length) await load(order[k++]); };
-    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    const seen = new Set();
+    const pass = step => { for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); } };
+    pass(16); pass(8);
+    if (!seen.has(n - 1)) { seen.add(n - 1); order.push(n - 1); }
+    const first = order.length;                            // the loader waits for this light pass only
+    pass(4); pass(2); pass(1);
+    let k = 0; const worker = async end => { while (k < end) await load(order[k++]); };
+    const run = end => Promise.all(Array.from({ length: 6 }, () => worker(end)));
+    await run(first);
+    if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
+    await run(order.length);
   })();
   const nearest = (i, dir) => { while (i >= 0 && i < n && !frames[i]) i += dir; return frames[i] ? i : -1; };
   const fit = () => { const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d); ctx.imageSmoothingQuality = 'high'; last = -1; };
