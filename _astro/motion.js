@@ -42,7 +42,7 @@ const updaters = [];
 const hero = document.querySelector('[data-xhero]');
 if (hero && !reduce) {
   const canvas = hero.querySelector('canvas'), ctx = canvas.getContext('2d', { alpha: false });
-  const n = +canvas.dataset.frames, small = innerWidth < 760;
+  const small = innerWidth < 760, n = +((small && canvas.dataset.framesSmall) || canvas.dataset.frames);
   const base = canvas.dataset[small ? 'srcSmall' : 'src'];
   const name = i => base.replace('%', String(i + 1).padStart(3, '0'));
   const frames = new Array(n);
@@ -62,7 +62,7 @@ if (hero && !reduce) {
     await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
   })();
   const nearest = (i, dir) => { while (i >= 0 && i < n && !frames[i]) i += dir; return frames[i] ? i : -1; };
-  const fit = () => { const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d); last = -1; };
+  const fit = () => { const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d); ctx.imageSmoothingQuality = 'high'; last = -1; };
   const paint = (im, a) => {
     const cw = canvas.width, ch = canvas.height, sc = Math.max(cw / im.width, ch / im.height), w = im.width * sc, h = im.height * sc;
     ctx.globalAlpha = a; ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
@@ -88,7 +88,7 @@ if (hero && !reduce) {
 
   updaters.push(() => {
     const p = pinProgress(hero);
-    target = range(p, 0, .84) * (n - 1);
+    target = Math.round(range(p, 0, .84) * (n - 1));       // whole frame, so it is sharp at rest
     play += (target - play) * .16;                         // eased playhead: glides instead of stepping
     if (Math.abs(target - play) < .005) play = target;
     draw();
