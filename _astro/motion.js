@@ -104,11 +104,13 @@ if (hero && !reduce) {
   fades.forEach(f => f.classList.add('xh-fade'));
   const bWords = splitWords(hero.querySelector('.xh-b p'), 'xh-word');
   const dark = hero.querySelector('.xh-dark');
+  let seen = performance.now();
 
   updaters.push(() => {
     const p = pinProgress(hero);
     target = Math.round(range(p, 0, .84) * (n - 1));       // whole frame, so it is sharp at rest
-    play += (target - play) * .16;                         // eased playhead: glides instead of stepping
+    const now = performance.now(), dt = Math.min(.1, (now - seen) / 1000); seen = now;
+    play += (target - play) * (1 - Math.exp(-14 * dt));    // eased playhead: same glide on any screen speed
     if (Math.abs(target - play) < .005) play = target;
     pump(); draw();
     const f = range(p, .01, .1);
@@ -186,8 +188,12 @@ document.querySelectorAll('[data-glide]').forEach(grid => {
 });
 
 let queued = false;
-const tick = () => { queued = false; updaters.forEach(u => u()); };
+let stamp = -1;
+const tick = now => {                                     // once per screen refresh, however many callers ask
+  queued = false; if (now !== undefined && now === stamp) return; stamp = now;
+  updaters.forEach(u => u());
+};
 const ask = () => { if (!queued) { queued = true; requestAnimationFrame(tick); } };
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); tick();
 // keep in step with Lenis' eased scrolling
-(function loop() { tick(); requestAnimationFrame(loop); })();
+(function loop(now) { tick(now); requestAnimationFrame(loop); })();
