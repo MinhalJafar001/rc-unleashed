@@ -45,44 +45,56 @@ if (hero && !reduce) {
   const small = innerWidth < 760, n = +((small && canvas.dataset.framesSmall) || canvas.dataset.frames);
   const base = canvas.dataset[small ? 'srcSmall' : 'src'];
   const name = i => base.replace('%', String(i + 1).padStart(3, '0'));
-  const frames = new Array(n);
+  const blobs = new Array(n), pics = new Map(), busy = new Set();
   let target = 0, play = 0, last = -1;
-  const load = i => frames[i] ? Promise.resolve() : new Promise(res => {
-    const im = new Image(); im.decoding = 'async';
-    im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { frames[i] = im; last = -1; res(); }); };
-    im.onerror = res; im.src = name(i);
-  });
+  const fetchFrame = i => fetch(name(i)).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { blobs[i] = b; pump(); }).catch(() => {});
+  const decode = async b => {
+    if (self.createImageBitmap) return createImageBitmap(b);
+    const im = new Image(); im.src = URL.createObjectURL(b);
+    await im.decode(); URL.revokeObjectURL(im.src); return im;
+  };
+  // Only a small window of frames around the playhead is kept decoded, ready before it is drawn.
+  // Every 16th frame stays decoded for good, so a fast flick always has a picture close by.
+  const anchor = i => i % 16 === 0 || i === n - 1;
+  const BACK = 5, AHEAD = 14;
+  const pump = () => {
+    const dir = target < play ? -1 : 1, c = Math.round(play), want = [];
+    for (let k = 0; k <= AHEAD; k++) { want.push(c + k * dir); if (k && k <= BACK) want.push(c - k * dir); }
+    for (let i = 0; i < n; i += 16) want.push(i);
+    want.push(n - 1);
+    for (const i of want) {
+      if (busy.size >= 4) break;
+      if (i < 0 || i >= n || !blobs[i] || pics.has(i) || busy.has(i)) continue;
+      busy.add(i);
+      decode(blobs[i]).then(im => { pics.set(i, im); if (Math.abs(i - play) < 2) last = -1; }).catch(() => { blobs[i] = null; })
+        .finally(() => { busy.delete(i); pump(); });
+    }
+    for (const [i, im] of pics) if (!anchor(i) && Math.abs(i - play) > AHEAD + 6) { pics.delete(i); im.close && im.close(); }
+  };
   // staged loading: a coarse pass first so scrubbing works at once, then the in-between frames
   (async () => {
-    await load(0);
-    const order = [];
-    const seen = new Set();
+    await fetchFrame(0);
+    const order = [], seen = new Set([0]);
     const pass = step => { for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); } };
-    pass(16); pass(8);
-    if (!seen.has(n - 1)) { seen.add(n - 1); order.push(n - 1); }
-    const first = order.length;                            // the loader waits for this light pass only
-    pass(4); pass(2); pass(1);
-    let k = 0; const worker = async end => { while (k < end) await load(order[k++]); };
-    const run = end => Promise.all(Array.from({ length: 6 }, () => worker(end)));
-    await run(first);
-    if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
-    await run(order.length);
+    pass(16); if (!seen.has(n - 1)) { seen.add(n - 1); order.push(n - 1); }
+    pass(8); pass(4); pass(2); pass(1);
+    let k = 0; const worker = async () => { while (k < order.length) await fetchFrame(order[k++]); };
+    await Promise.all(Array.from({ length: 6 }, worker));
   })();
-  const nearest = (i, dir) => { while (i >= 0 && i < n && !frames[i]) i += dir; return frames[i] ? i : -1; };
+  const nearest = x => { let best = -1, d = 1e9; for (const i of pics.keys()) { const e = Math.abs(i - x); if (e < d) { d = e; best = i; } } return best; };
   const fit = () => { const d = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(canvas.clientWidth * d); canvas.height = Math.round(canvas.clientHeight * d); ctx.imageSmoothingQuality = 'high'; last = -1; };
   const paint = (im, a) => {
     const cw = canvas.width, ch = canvas.height, sc = Math.max(cw / im.width, ch / im.height), w = im.width * sc, h = im.height * sc;
     ctx.globalAlpha = a; ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
   };
   const draw = () => {
-    const f = Math.floor(play), t = play - f;
-    let i0 = nearest(f, -1); if (i0 < 0) i0 = nearest(f, 1);
+    const f = Math.floor(play), t = play - f, both = t > .02 && pics.has(f) && pics.has(f + 1);
+    const i0 = both || pics.has(f) ? f : nearest(play);
     if (i0 < 0) return;
-    const i1 = t > .02 && frames[f + 1] && i0 === f ? f + 1 : -1;
-    const key = i0 + (i1 >= 0 ? t.toFixed(2) : '');
+    const key = both ? f + '-' + t.toFixed(2) : i0;
     if (key === last) return; last = key;
-    paint(frames[i0], 1);
-    if (i1 >= 0) paint(frames[i1], t);                    // crossfade to the next frame
+    paint(pics.get(i0), 1);
+    if (both) paint(pics.get(f + 1), t);                  // crossfade to the next frame
     ctx.globalAlpha = 1;
   };
   addEventListener('resize', fit); fit();
@@ -98,7 +110,7 @@ if (hero && !reduce) {
     target = Math.round(range(p, 0, .84) * (n - 1));       // whole frame, so it is sharp at rest
     play += (target - play) * .16;                         // eased playhead: glides instead of stepping
     if (Math.abs(target - play) < .005) play = target;
-    draw();
+    pump(); draw();
     const f = range(p, .01, .1);
     fades.forEach(el => { el.style.opacity = 1 - f; el.style.transform = `translateY(${18 * f}px)`; });
     words.forEach((w, k) => {
